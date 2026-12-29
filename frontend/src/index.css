@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    background-color: #090c10;
+    color: #dce3ee;
+    overflow-x: hidden;
+  }
+
+  /* Subtle dark scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #090c10;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #232c3b;
+    border-radius: 3px;
+  }
+}
