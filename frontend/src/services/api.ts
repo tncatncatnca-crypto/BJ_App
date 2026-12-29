@@ -16,6 +16,13 @@ import type {
 
 const TOKEN_STORAGE_KEY = 'bj_ap_lan_token';
 
+export const API_BASE_URL: string = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+
+export function apiUrl(path: string): string {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return API_BASE_URL ? `${API_BASE_URL}${normalized}` : normalized;
+}
+
 export function getStoredLanToken(): string | null {
   try {
     return sessionStorage.getItem(TOKEN_STORAGE_KEY);
@@ -42,7 +49,7 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }
-  const resp = await fetch(path, { ...init, headers });
+  const resp = await fetch(apiUrl(path), { ...init, headers });
   if (!resp.ok) {
     let detail = `Request failed (${resp.status})`;
     try {
@@ -220,7 +227,7 @@ export async function streamChat(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const resp = await fetch('/api/chat/stream', {
+  const resp = await fetch(apiUrl('/api/chat/stream'), {
     method: 'POST',
     headers,
     body: JSON.stringify({ messages, include_context: includeContext }),

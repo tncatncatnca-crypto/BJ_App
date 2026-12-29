@@ -123,18 +123,22 @@ const App: React.FC = () => {
   const [droppedMsg, setDroppedMsg] = useState<string | null>(null);
   const [captureError, setCaptureError] = useState<string | null>(null);
 
-  // LAN companion / PIN gate. `gate`: checking -> (locked | open)
+  // Companion mode is only enabled when explicitly requested via /companion, ?mode=companion, or ?companion=1
   const browserIsLoopback = useMemo(() => isBrowserLoopbackHost(window.location.hostname), []);
   const initialPin = useMemo(() => new URLSearchParams(window.location.search).get('pin'), []);
-  const forceCompanion = useMemo(
-    () => new URLSearchParams(window.location.search).get('companion') === '1',
-    []
-  );
+  const forceCompanion = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    return (
+      path === '/companion' ||
+      params.get('mode') === 'companion' ||
+      params.get('companion') === '1'
+    );
+  }, []);
   const [gate, setGate] = useState<'checking' | 'locked' | 'open'>(() =>
-    browserIsLoopback && !forceCompanion ? 'open' : 'checking'
+    !forceCompanion ? 'open' : 'checking'
   );
-  const [isLocalhost, setIsLocalhost] = useState<boolean>(() => browserIsLoopback);
-  const isCompanion = !isLocalhost || forceCompanion;
+  const isCompanion = forceCompanion;
 
   useEffect(() => {
     let cancelled = false;
@@ -143,8 +147,7 @@ const App: React.FC = () => {
       .then((st) => {
         if (cancelled) return;
         const resolvedLocal = browserIsLoopback || Boolean(st.is_localhost);
-        setIsLocalhost(resolvedLocal);
-        setGate((resolvedLocal && !forceCompanion) || st.authenticated ? 'open' : 'locked');
+        setGate(!forceCompanion || resolvedLocal || st.authenticated ? 'open' : 'locked');
       })
       .catch(() => {
         if (!cancelled) setGate('open'); // backend down: normal reconnect UX takes over

@@ -55,14 +55,12 @@ test('Session socket passes token and api attaches bearer token', () => {
   assert.match(read('src', 'services', 'api.ts'), /Bearer \$\{token\}/);
 });
 
-test('Localhost, 127.0.0.1, and ::1 resolve to desktop host view unless ?companion=1 and vite reuses proxy secret', () => {
+test('Desktop UI opens by default on all hostnames unless /companion, ?mode=companion, or ?companion=1 is requested', () => {
   const app = read('src', 'App.tsx');
   assert.match(app, /export function isBrowserLoopbackHost/);
-  assert.match(app, /localhost/);
-  assert.match(app, /127\.0\.0\.1/);
-  assert.match(app, /::1/);
-  assert.match(app, /const resolvedLocal = browserIsLoopback \|\| Boolean\(st\.is_localhost\)/);
-  assert.match(app, /browserIsLoopback && !forceCompanion \? 'open' : 'checking'/);
+  assert.match(app, /path === '\/companion'/);
+  assert.match(app, /params\.get\('mode'\) === 'companion'/);
+  assert.match(app, /const isCompanion = forceCompanion/);
 
   const viteCfg = read('vite.config.ts');
   assert.match(viteCfg, /loadOrCreateLoopbackSecret\(command === 'serve'\)/);

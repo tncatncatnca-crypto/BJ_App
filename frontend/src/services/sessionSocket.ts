@@ -1,5 +1,5 @@
 import type { OcrAlertEvent, ShoeSnapshot } from '../types/blackjack';
-import { getStoredLanToken } from './api';
+import { API_BASE_URL, getStoredLanToken } from './api';
 
 export interface SessionSocketCallbacks {
   onState: (snap: ShoeSnapshot) => void;
@@ -45,11 +45,13 @@ export class SessionSocketClient {
 
   private _open(): void {
     if (this.stopped) return;
-    const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
     const token = getStoredLanToken();
     const qs = new URLSearchParams({ role: this.role });
     if (token) qs.set('token', token);
-    const url = `${proto}://${window.location.host}/ws/session?${qs.toString()}`;
+    const wsBase = API_BASE_URL
+      ? API_BASE_URL.replace(/^http/i, 'ws')
+      : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}`;
+    const url = `${wsBase}/ws/session?${qs.toString()}`;
 
     const ws = new WebSocket(url);
     this.ws = ws;

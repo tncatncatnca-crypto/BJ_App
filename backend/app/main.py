@@ -39,11 +39,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Localhost & LAN companion CORS (no external cloud relays)
+# Localhost, LAN companion, and Render Static Site CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_origin_regex=r"https://.*\.onrender\.com",
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
